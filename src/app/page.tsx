@@ -286,8 +286,8 @@ export default function HomePage() {
       </main>
 
       <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', height: '5rem', boxShadow: '0 -4px 20px rgba(0,0,0,0.1)', zIndex: 100 }}>
-        <button onClick={() => setShowIncomeDialog(true)} className="btn" style={{ background: '#10b981', color: 'white', borderRadius: 0, fontSize: '1.2rem', fontWeight: '800' }}>💰 إضافة دخل</button>
-        <button onClick={() => setShowExpenseDialog(true)} className="btn" style={{ background: '#ef4444', color: 'white', borderRadius: 0, fontSize: '1.2rem', fontWeight: '800' }}>🔻 إضافة مصروف</button>
+        <button onClick={() => setShowIncomeDialog(true)} className="btn" style={{ background: '#10b981', color: 'white', borderRadius: 0, fontSize: '1.2rem', fontWeight: '800' }}>💰  إضافة دخل و مبيعات</button>
+        <button onClick={() => setShowExpenseDialog(true)} className="btn" style={{ background: '#ef4444', color: 'white', borderRadius: 0, fontSize: '1.2rem', fontWeight: '800' }}>🔻 إضافة مصروف و مشتريات</button>
       </div>
 
       {showIncomeDialog && <TransactionDialog type="income" onClose={() => setShowIncomeDialog(false)} onSubmit={handleTransaction} />}
@@ -334,14 +334,20 @@ function TransactionDialog({ type, onClose, onSubmit }: any) {
 
   const config = type === 'income' ? { title: 'إضافة دخل جديد', gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', icon: '💰' } : { title: 'إضافة مصروف جديد', gradient: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)', icon: '🔻' };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit({ amount: Number(amount), note, paymentMethod, type });
+  };
+
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', zIndex: 1000 }}>
       <div className="card" style={{ width: '100%', maxWidth: '500px', padding: 0, overflow: 'hidden' }}>
-        <div style={{ background: config.gradient, color: 'white', padding: '1.5rem', position: 'relative' }}>
-          <button onClick={onClose} type="button" style={{ position: 'absolute', left: '1rem', top: '1rem', background: 'white', border: 'none', borderRadius: '50%', width: '30px', height: '30px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800' }}>✕</button>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: '800', margin: 0 }}>{config.title}</h2>
+        <div style={{ background: config.gradient, color: 'white', padding: '1.5rem', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <button onClick={onClose} type="button" style={{ background: 'white', border: 'none', borderRadius: '50%', width: '30px', height: '30px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800' }}>✕</button>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: '800', margin: 0, flex: 1, textAlign: 'center' }}>{config.title}</h2>
+          <button onClick={handleSubmit} type="button" className="btn" style={{ background: 'white', color: config.gradient.includes('10b981') ? '#10b981' : '#ef4444', fontSize: '1rem', padding: '0.5rem 1rem', fontWeight: '800', border: 'none', borderRadius: '8px', boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }}>{config.icon} حفظ</button>
         </div>
-        <form onSubmit={(e) => { e.preventDefault(); onSubmit({ amount: Number(amount), note, paymentMethod, type }); }} style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <form onSubmit={handleSubmit} style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <div><label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '700' }}>المبلغ</label><input type="number" step="any" value={amount} onChange={(e) => setAmount(e.target.value)} required className="input" style={{ width: '100%', fontSize: '1.5rem', fontWeight: '800' }} placeholder="0.00" autoFocus /></div>
           <div><label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '700' }}>البيان / الوصف</label><AutocompleteInput id="note" value={note} onChange={setNote} placeholder="مثال: مبيعات الصباح..." className="input" style={{ width: '100%' }} wordFrequency={suggestions.words} phraseFrequency={suggestions.phrases} /></div>
           <div><label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '700' }}>طريقة الدفع</label>
@@ -351,7 +357,6 @@ function TransactionDialog({ type, onClose, onSubmit }: any) {
               ))}
             </div>
           </div>
-          <button type="submit" className="btn" style={{ background: config.gradient, color: 'white', fontSize: '1.25rem', padding: '1rem', width: '100%', fontWeight: '800', border: 'none' }}>{config.icon} حفظ</button>
         </form>
       </div>
     </div>
